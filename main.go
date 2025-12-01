@@ -2,33 +2,11 @@ package main
 
 import (
 	"fmt"
+	goReload "goReload/funcs"
 	"os"
-	"strings"
 )
 
-func Isvalid(pr []rune) bool {
-	s := string(pr)
-	s = strings.ReplaceAll(s," ","") 
-
-	// extract name without the number
-	// example: "(low, 3)" → "(low)"
-	name := s
-
-	if strings.Contains(s, ",") {
-		beforeComma := strings.SplitN(s, ",", 2)[0]
-		name = beforeComma + ")"
-	}
-
-	switch name {
-	case "(cap)", "(bin)", "(hex)", "(low)", "(up)":
-		return true
-	default:
-		return false
-	}
-}
-
 func Reload(in string, ou string) string {
-	flags := []string{}
 	cntnt, err := os.ReadFile(in)
 	if err != nil {
 		return ""
@@ -44,7 +22,6 @@ func Reload(in string, ou string) string {
 
 		// START OF "("
 		if c == '(' {
-
 			// If already recording, dump previous to saves (NOT flags)
 			if recording {
 				saves = append(saves, prnthese...)
@@ -60,21 +37,26 @@ func Reload(in string, ou string) string {
 		if c == ')' && recording {
 			prnthese = append(prnthese, c)
 
-			// VALID FLAG → add ONLY to flags, NEVER to saves
-			if Isvalid(prnthese) {
-				flags = append(flags, string(prnthese))
+			// check valid flag
+			valid, flagName, count := goReload.Isvalid(prnthese)
+			if valid {
+				prevWords := goReload.GetPrev(saves, count)
+				transformed := make([]string, len(prevWords))
+				for i, w := range prevWords {
+					transformed[i] = goReload.Detect(flagName, w)
+				}
+				saves = goReload.Rep(saves, transformed, count)
 			} else {
-				// NOT a flag → it belongs to saves
 				saves = append(saves, prnthese...)
 			}
 
-			// reset
+			// reset recording
 			recording = false
 			prnthese = []rune{}
 			continue
 		}
 
-		// collecting inside (...)
+		// collecting inside parentheses
 		if recording {
 			prnthese = append(prnthese, c)
 			continue
@@ -84,7 +66,7 @@ func Reload(in string, ou string) string {
 		saves = append(saves, c)
 	}
 
-	// if file ended but parentheses were open, dump to saves
+	// if file ended but parentheses were open, append them
 	if recording && len(prnthese) > 0 {
 		saves = append(saves, prnthese...)
 	}
@@ -94,6 +76,10 @@ func Reload(in string, ou string) string {
 }
 
 func main() {
+	if len(os.Args) < 3 {
+		fmt.Println("Usage: go run main.go <input-file> <output-file>")
+		return
+	}
 	in := os.Args[1]
 	ou := os.Args[2]
 	res := Reload(in, ou)
