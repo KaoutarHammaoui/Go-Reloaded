@@ -17,19 +17,21 @@ func Reload(in string, ou string) string {
 	}
 
 	cnt := []rune(string(cntnt))
-	re:=regexp.MustCompile(`\s+`)
-	cnt= []rune(re.ReplaceAllString(string(cnt)," "))
+	re := regexp.MustCompile(`\s+`)
+	cnt = []rune(re.ReplaceAllString(string(cnt), " "))
 	prnthese := []rune{}
 	saves := []rune{}
 	recording := false
 
 	for i := 0; i < len(cnt); i++ {
-		if (i>0 && i<len(cnt))&& (cnt[i] == ' ') && (cnt[i+1] == '.' || cnt[i+1] == ',' || cnt[i+1] == '!' || cnt[i+1] == '?' || cnt[i+1] == ':' || cnt[i+1] == ';' || cnt[i+1]=='\'' || cnt[i-1]=='\'') {
+		if (i > 0 && i < len(cnt)) && (cnt[i] == ' ') && (cnt[i+1] == '.' || cnt[i+1] == ',' || cnt[i+1] == '!' || cnt[i+1] == '?' || cnt[i+1] == ':' || cnt[i+1] == ';' || cnt[i+1] == '\'' || cnt[i-1] == '\'') {
 			continue
 		}
 
 		c := cnt[i]
-		if (i>0 && i<len(cnt))&& (unicode.IsLetter(c) || unicode.IsDigit(c) ) && (cnt[i-1] == '.' || cnt[i-1] == ',' || cnt[i-1] == '!' || cnt[i-1] == '?' || cnt[i-1] == ':' || cnt[i-1] == ';'){
+
+		// ponctiations handling
+		if (i > 0 && i < len(cnt)) && (unicode.IsLetter(c) || unicode.IsDigit(c)) && (cnt[i-1] == '.' || cnt[i-1] == ',' || cnt[i-1] == '!' || cnt[i-1] == '?' || cnt[i-1] == ':' || cnt[i-1] == ';') {
 			saves = append(saves, ' ')
 		}
 		// START OF "("
@@ -76,15 +78,19 @@ func Reload(in string, ou string) string {
 
 		// normal text
 		saves = append(saves, c)
+		// instance of a
+		if (c == 'a' || c == 'A') && (cnt[i+1] == ' ') && (cnt[i+2] == 'a' || cnt[i+2] == 'A' || cnt[i+2] == 'e' || cnt[i+2] == 'E' || cnt[i+2] == 'i' || cnt[i+2] == 'I' || cnt[i+2] == 'o' || cnt[i+2] == 'O' || cnt[i+2] == 'u' || cnt[i+2] == 'U' || cnt[i+2] == 'h' || cnt[i+2] == 'H') {
+			saves = append(saves, 'n')
+		}
 	}
 
 	// if file ended but parentheses were open, append them
 	if recording && len(prnthese) > 0 {
 		saves = append(saves, prnthese...)
 	}
-	 savestrimed := strings.ReplaceAll(string(saves), " , ", ", ")
-	 savestrimed=strings.ReplaceAll(savestrimed,"  "," ")
-	
+	savestrimed := strings.ReplaceAll(string(saves), " , ", ", ")
+	savestrimed = strings.ReplaceAll(savestrimed, "  ", " ")
+
 	os.WriteFile(ou, []byte(string(savestrimed)), 0o644)
 	return string(savestrimed)
 }
