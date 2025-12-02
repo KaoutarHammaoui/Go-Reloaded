@@ -16,7 +16,7 @@ func Detect(flag, pr string) string {
 			return pr
 		}
 		return strings.ToLower(pr)
-	case "Bin":
+	case "bin":
 		return Bin(pr)
 	case "hex":
 		return Hex(pr)

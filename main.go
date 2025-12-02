@@ -2,8 +2,12 @@ package main
 
 import (
 	"fmt"
-	goReload "goReload/funcs"
 	"os"
+	"regexp"
+	"strings"
+	"unicode"
+
+	goReload "goReload/funcs"
 )
 
 func Reload(in string, ou string) string {
@@ -13,13 +17,21 @@ func Reload(in string, ou string) string {
 	}
 
 	cnt := []rune(string(cntnt))
+	re:=regexp.MustCompile(`\s+`)
+	cnt= []rune(re.ReplaceAllString(string(cnt)," "))
 	prnthese := []rune{}
 	saves := []rune{}
 	recording := false
 
 	for i := 0; i < len(cnt); i++ {
-		c := cnt[i]
+		if (i>0 && i<len(cnt))&& (cnt[i] == ' ') && (cnt[i+1] == '.' || cnt[i+1] == ',' || cnt[i+1] == '!' || cnt[i+1] == '?' || cnt[i+1] == ':' || cnt[i+1] == ';' || cnt[i+1]=='\'' || cnt[i-1]=='\'') {
+			continue
+		}
 
+		c := cnt[i]
+		if (i>0 && i<len(cnt))&& (unicode.IsLetter(c) || unicode.IsDigit(c) ) && (cnt[i-1] == '.' || cnt[i-1] == ',' || cnt[i-1] == '!' || cnt[i-1] == '?' || cnt[i-1] == ':' || cnt[i-1] == ';'){
+			saves = append(saves, ' ')
+		}
 		// START OF "("
 		if c == '(' {
 			// If already recording, dump previous to saves (NOT flags)
@@ -70,14 +82,16 @@ func Reload(in string, ou string) string {
 	if recording && len(prnthese) > 0 {
 		saves = append(saves, prnthese...)
 	}
-
-	os.WriteFile(ou, []byte(string(saves)), 0644)
-	return string(saves)
+	 savestrimed := strings.ReplaceAll(string(saves), " , ", ", ")
+	 savestrimed=strings.ReplaceAll(savestrimed,"  "," ")
+	
+	os.WriteFile(ou, []byte(string(savestrimed)), 0o644)
+	return string(savestrimed)
 }
 
 func main() {
 	if len(os.Args) < 3 {
-		fmt.Println("Usage: go run main.go <input-file> <output-file>")
+		fmt.Println("no enough args")
 		return
 	}
 	in := os.Args[1]
