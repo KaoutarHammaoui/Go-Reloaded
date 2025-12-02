@@ -34,6 +34,7 @@ func Reload(in string, ou string) string {
 		if (i > 0 && i < len(cnt)) && (unicode.IsLetter(c) || unicode.IsDigit(c)) && (cnt[i-1] == '.' || cnt[i-1] == ',' || cnt[i-1] == '!' || cnt[i-1] == '?' || cnt[i-1] == ':' || cnt[i-1] == ';') {
 			saves = append(saves, ' ')
 		}
+
 		// START OF "("
 		if c == '(' {
 			// If already recording, dump previous to saves (NOT flags)
@@ -60,6 +61,7 @@ func Reload(in string, ou string) string {
 					transformed[i] = goReload.Detect(flagName, w)
 				}
 				saves = goReload.Rep(saves, transformed, count)
+
 			} else {
 				saves = append(saves, prnthese...)
 			}
@@ -83,16 +85,16 @@ func Reload(in string, ou string) string {
 			saves = append(saves, 'n')
 		}
 	}
-
 	// if file ended but parentheses were open, append them
 	if recording && len(prnthese) > 0 {
 		saves = append(saves, prnthese...)
 	}
 	savestrimed := strings.ReplaceAll(string(saves), " , ", ", ")
 	savestrimed = strings.ReplaceAll(savestrimed, "  ", " ")
+	savesCorrected := goReload.Clean([]rune(savestrimed))
 
-	os.WriteFile(ou, []byte(string(savestrimed)), 0o644)
-	return string(savestrimed)
+	os.WriteFile(ou, []byte(string(savesCorrected)), 0o644)
+	return string(savesCorrected)
 }
 
 func main() {
