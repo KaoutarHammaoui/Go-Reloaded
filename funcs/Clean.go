@@ -1,26 +1,32 @@
 package goReload
 
-import "strings"
-
-// import "fmt"
+import (
+	"regexp"
+	"strings"
+	"unicode"
+)
 
 func Clean(saves []rune) []rune {
 	s := string(saves)
 
-	// Add space after punctuation if followed by quote or letter
+	// Add space after punct f followed by ' r letter
 	s = strings.ReplaceAll(s, ":'", ": '")
 	s = strings.ReplaceAll(s, ",'", ", '")
 	s = strings.ReplaceAll(s, "!'", "! '")
 	s = strings.ReplaceAll(s, "?'", "? '")
 	s = strings.ReplaceAll(s, ";'", "; '")
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if (c == 'A') && (s[i+1] == ' ') && (s[i+2] == 'a' || s[i+2] == 'A' || s[i+2] == 'e' || s[i+2] == 'E' || s[i+2] == 'i' || s[i+2] == 'I' || s[i+2] == 'o' || s[i+2] == 'O' || s[i+2] == 'u' || s[i+2] == 'U' || s[i+2] == 'h' || s[i+2] == 'H') {
-           	s = strings.ReplaceAll(s, "A", "An")
-        }
-        if (c == 'a') && (s[i+1] == ' ') && (s[i+2] == 'a' || s[i+2] == 'A' || s[i+2] == 'e' || s[i+2] == 'E' || s[i+2] == 'i' || s[i+2] == 'I' || s[i+2] == 'o' || s[i+2] == 'O' || s[i+2] == 'u' || s[i+2] == 'U' || s[i+2] == 'h' || s[i+2] == 'H') {
-           	s = strings.ReplaceAll(s, "a", "an")
-        }
-	}
-	return []rune(s)
+	re := regexp.MustCompile(` +`)
+	s = re.ReplaceAllString(s, " ")
+	sl := []rune(s)
+	res:=[]rune{}
+	for i := 0; i < len(sl); i++ {
+		c := sl[i]
+		res = append(res, c)
+		 if (c == 'A' || c == 'a')&&(i==0 || !unicode.IsLetter(sl[i-1]))  && i+2 < len(sl) && sl[i+1]==' ' &&
+		  (sl[i+2] == 'a' || sl[i+2] == 'A' || sl[i+2] == 'e' || sl[i+2] == 'E' || sl[i+2] == 'i' || sl[i+2] == 'I' || sl[i+2] == 'o' || sl[i+2] == 'O' || sl[i+2] == 'u'|| sl[i+2] == 'U' || sl[i+2] == 'h' || sl[i+2] == 'H') {
+			res = append(res, 'n')
+		}
+		
+	}	
+	return res 
 }
