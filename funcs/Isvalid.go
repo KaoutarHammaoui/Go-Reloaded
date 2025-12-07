@@ -1,6 +1,7 @@
 package goReload
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -8,7 +9,7 @@ import (
 func Isvalid(pr []rune) (bool, string, int) {
 	s := string(pr)
 	s = strings.ReplaceAll(s, " ", "")
-
+     re:=regexp.MustCompile(`^-?\d+$`)
 	name := s
 	count := 1 // default count
 
@@ -16,12 +17,24 @@ func Isvalid(pr []rune) (bool, string, int) {
 		parts := strings.SplitN(s, ",", 2)
 		name = parts[0] + ")"
 		countStr := strings.TrimRight(parts[1], ")")
+		
+		if countStr == "" || !(re.MatchString(countStr)) {
+			return false, "", 0
+		}
+		
 		c, err := strconv.Atoi(countStr)
 		if err != nil {
 			count = int(^uint(0) >> 1) // Maximum int value
 		} else {
-			count = c
+			if c < 0 {
+				count = -c
+			} else {
+				count = c
+			}
+
+
 		}
+		
 	}
 
 	switch name {
