@@ -25,13 +25,11 @@ func Reload(in string, ou string) string {
 
 	for i := 0; i < len(cnt); i++ {
 		c := cnt[i]
-		// if (c=='\'') && (unicode.IsLetter(cnt[i-1])) && (unicode.IsLetter(cnt[i-1])) {
-		// 	continue
-		// }
+		
 		if (i > 0 && i < len(cnt)) && (cnt[i] == ' ') &&
 			(i+1 < len(cnt)) && (cnt[i+1] == '.' || cnt[i+1] == ',' || cnt[i+1] == '!' ||
 			cnt[i+1] == '?' || cnt[i+1] == ':' || cnt[i+1] == ';' ||
-			cnt[i+1] == '\'' || cnt[i-1] == '\'') &&
+			cnt[i+1] == '\'' || cnt[i-1] == '\'') && 
 			cnt[i-1] != '\n' {
 			continue
 		}

@@ -8,14 +8,19 @@ import (
 
 func Clean(saves []rune) []rune {
 	s := string(saves)
-	s = strings.ReplaceAll(s, ":'", ": '")
 	s = strings.ReplaceAll(s, ",'", ", '")
-	// s = strings.ReplaceAll(s, "!'", "! '")
-	// s = strings.ReplaceAll(s, "?'", "? '")
-	// s = strings.ReplaceAll(s, ";'", "; '")
 	re := regexp.MustCompile(` +`)
 	s = re.ReplaceAllString(s, " ")
+	quote:=regexp.MustCompile(`'[^']*'`) //mTaching what's inside quotes
+	sp:=regexp.MustCompile(`\s+`)//mtching spaces
+	s=quote.ReplaceAllStringFunc(s, func(s string) string {
+		ins:=s[1:len(s)-1]
+		ins=strings.TrimSpace(ins)
+		ins=sp.ReplaceAllString(ins," ")
+		return "'"+ins+ "'"
+	})
 	s = strings.ReplaceAll(s, ", )", ",)")
+
 	rows := []rune{}
 
 	sl := []rune(s)
